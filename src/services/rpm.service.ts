@@ -1,40 +1,92 @@
 class RPMService {
+  // ==========================================
+  // Internal Variables
+  // ==========================================
+
   private pulseCount = 0;
   private lastPeakTime = 0;
   private rpm = 0;
 
-  detect(amplitude: number) {
-    const threshold = 80;
+  // Signal Settings
+  private threshold = 80;
+  private debounceTime = 100;
 
+  // ==========================================
+  // Detect Pulse
+  // Called every time a new amplitude arrives
+  // ==========================================
+
+  detect(amplitude: number) {
     const now = Date.now();
 
     if (
-      amplitude > threshold &&
-      now - this.lastPeakTime > 100
+      amplitude > this.threshold &&
+      now - this.lastPeakTime >= this.debounceTime
     ) {
       this.pulseCount++;
       this.lastPeakTime = now;
     }
   }
 
+  // ==========================================
+  // Calculate RPM
+  // Called every 1 second
+  // Formula:
+  // RPM = Pulse Count × 60
+  // ==========================================
 
   calculateRPM() {
-    const pulses = this.pulseCount;
+    this.rpm = this.pulseCount * 60;
 
-    // প্রতি মিনিটে Pulse
-    this.rpm = pulses * 60;
-
-    // নতুন হিসাবের জন্য reset
+    // Prepare for next second
     this.pulseCount = 0;
 
     return this.rpm;
   }
 
+  // ==========================================
+  // Get Current RPM
+  // ==========================================
 
   getRPM() {
     return this.rpm;
   }
 
+  // ==========================================
+  // Get Current Pulse Count
+  // ==========================================
+
+  getPulseCount() {
+    return this.pulseCount;
+  }
+
+  // ==========================================
+  // Threshold
+  // ==========================================
+
+  getThreshold() {
+    return this.threshold;
+  }
+
+  setThreshold(value: number) {
+    this.threshold = value;
+  }
+
+  // ==========================================
+  // Debounce Time
+  // ==========================================
+
+  getDebounce() {
+    return this.debounceTime;
+  }
+
+  setDebounce(value: number) {
+    this.debounceTime = value;
+  }
+
+  // ==========================================
+  // Reset All Values
+  // ==========================================
 
   reset() {
     this.pulseCount = 0;
